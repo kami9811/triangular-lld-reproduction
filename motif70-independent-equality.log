@@ -1,0 +1,8 @@
+PASS all 2^37 patches, central branches 4766, legal low patterns 13706, minimum corrected low energy 77030553592, high guarantee 78433010527, bound 0/354816000000
+stage 37, cutoff 1490227200001, complete legal low words 12631, least 1476710399962
+stage 48, cutoff 4470681600001, complete legal low words 39801, least 4456248406751
+stage 52, cutoff 8941363200001, complete legal low words 56106, least 8912496813426
+stage 61, cutoff 53648179200001, complete legal low words 74218, least 52418242482736
+stage 70, cutoff 107296358400001, complete legal low words 72917, least 107296358400000
+PASS all stages with independent exhaustive integer checker
+independently certified triangular local locating-domination density 21/95 0.22105263157894736

@@ -1,0 +1,5 @@
+190 190 coincide True min_positive 18/95 max 42/95
+190 95 coincide False min_positive 1/5 max 39/95
+95 190 coincide False min_positive 1/5 max 39/95
+95 95 coincide True min_positive 22/95 max 42/95
+minimum distance among distinct phases 18/95

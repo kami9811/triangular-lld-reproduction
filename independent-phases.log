@@ -1,0 +1,14 @@
+independently enumerated horizontal tight lenses 72917
+after support across the six directions 1856 lenses 1606 balls 13 sweeps, safe dependency radius 28
+window radius 4 extendable 1606 dependency radius 28
+right neighbor counts Counter({1: 1370, 2: 180, 3: 50, 4: 6}) up Counter({1: 1370, 2: 180, 3: 50, 4: 6})
+window radius 5 extendable 1566 dependency radius 37
+right neighbor counts Counter({1: 1490, 2: 76}) up Counter({1: 1490, 2: 76})
+window radius 6 extendable 1698 dependency radius 40
+right neighbor counts Counter({1: 1652, 2: 46}) up Counter({1: 1652, 2: 46})
+window radius 7 extendable 1710 dependency radius 43
+right neighbor counts Counter({1: 1710}) up Counter({1: 1710})
+D6+translations orbit 1140 primitive HNF lattice (190, 1, 44) weight 42 density 21/95
+D6+translations orbit 570 primitive HNF lattice (95, 1, 44) weight 21 density 21/95
+all periodic equivalence classes 2
+stability coefficient 33066591731712000000 (integer charge units)
