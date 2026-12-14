@@ -93,7 +93,10 @@ struct Checker{
    }
  }
  void run(std::istream& input,const char* path,const char* dump){
-   if(dump)output.open(dump,std::ios::binary);
+   if(dump){
+     output.exceptions(std::ios::badbit | std::ios::failbit);
+     output.open(dump,std::ios::binary);
+   }
    int c;input>>scale>>c;std::vector<std::vector<int>> local(terms,std::vector<int>(innerSize));
    for(auto &v:local)for(int &j:v)input>>j;inner=local.at(c);
    int nr;input>>nr;rules.resize(nr);for(W &v:rules)input>>v;
@@ -145,6 +148,7 @@ struct Checker{
      }
      high=cut;
    }
+   if(dump)output.close();
    std::cout<<"PASS all 2^37 patches, central branches "<<centers<<", legal low patterns "<<seen<<", minimum corrected low energy "<<minFound<<", high guarantee "<<high<<", bound "<<bound<<"/"<<scale<<std::endl;
  }
 };

@@ -1,4 +1,5 @@
 #include "wide_check_defs.hpp"
+#include <unordered_set>
 using Dict=std::unordered_map<W,I,WordHash>;
 struct Stage{
  int size=0; I cutoff=0,clamp=0;
@@ -50,13 +51,24 @@ struct Stage{
        for(auto &g:group){W z=g.extract(w);auto r=low.emplace(z,x);if(!r.second&&r.first->second!=x)throw std::runtime_error("inconsistent symmetry image energy");}
     }
  }
- void scan(const char* raw){
+ void scan(const char* raw, uint64_t expected){
     if(prev){
        if((I)sub.size()*std::min(clamp,prev->cutoff)<cutoff)throw std::runtime_error("incomplete price frontier");
        for(auto [w,x]:prev->low)expand(w,sub[0],[&](W a){examine(a);});
     }else{
        std::ifstream input(raw,std::ios::binary);if(!input)throw std::runtime_error("missing raw binary words");
-       uint64_t w;while(input.read(reinterpret_cast<char*>(&w),sizeof(w)))examine(W(w));
+       std::unordered_set<uint64_t> seen;
+       for(uint64_t i=0;i<expected;++i){
+          uint64_t w;
+          if(!input.read(reinterpret_cast<char*>(&w),sizeof(w)))
+             throw std::runtime_error("incomplete seed stream");
+          if(w >> 37)throw std::runtime_error("seed outside 37-bit range");
+          if(!seen.insert(w).second)throw std::runtime_error("duplicate seed word");
+          if(!valid(W(w)))throw std::runtime_error("illegal seed word");
+          examine(W(w));
+       }
+       if(input.peek()!=std::char_traits<char>::eof() || input.bad())
+          throw std::runtime_error("extra or unreadable seed data");
     }
     for(auto [k,v]:weights){
        const auto &m=flux.at(v>0?1:0);expand(k,m,[&](W a){examine(a);});
@@ -65,15 +77,19 @@ struct Stage{
     std::cout<<"stage "<<size<<", cutoff "<<cutoff<<", complete legal low words "<<low.size()<<", least "<<best<<std::endl;
  }
 };
-int main(int argc,char**argv){
- if(argc!=3 && argc!=4)return 1;int n;std::cin>>n;std::vector<Stage> stages(n);
+int main(int argc,char**argv)try{
+ if(argc!=3 && argc!=4)return 1;int n;
+ uint64_t expected;
+ if(!(std::cin>>n>>expected) || n<=0 || expected>(UINT64_C(1)<<37))
+    throw std::runtime_error("invalid stage or seed count");
+ std::vector<Stage> stages(n);
  for(int j=0;j<n;j++){
     auto &s=stages[j];s.load();
     if(j)s.prev=&stages[j-1];else{
        std::ifstream b(argv[1],std::ios::binary);s.primitive.resize(s.sub.size()*(1<<19));b.read(reinterpret_cast<char*>(s.primitive.data()),s.primitive.size()*sizeof(I));if(!b)throw std::runtime_error("invalid coefficient tables");
     }
  }
- for(auto &s:stages)s.scan(argv[2]);
+ for(auto &s:stages)s.scan(argv[2],expected);
  if(argc==4){
    auto &last=stages.back();std::ofstream out(argv[3],std::ios::binary);
    for(auto [word,energy]:last.low){
@@ -81,7 +97,10 @@ int main(int argc,char**argv){
      uint64_t parts[2]={uint64_t(word),uint64_t(word>>64)};
      out.write(reinterpret_cast<const char*>(parts),sizeof(parts));
    }
+   out.close();
    if(!out)throw std::runtime_error("cannot write tight words");
  }else if(!stages.back().low.empty())throw std::runtime_error("claimed unrestricted lower bound has a counterexample");
  std::cout<<"PASS all stages with independent exhaustive integer checker"<<std::endl;
+}catch(const std::exception& e){
+ std::cerr<<e.what()<<std::endl;return 2;
 }
